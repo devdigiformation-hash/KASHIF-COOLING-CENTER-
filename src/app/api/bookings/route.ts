@@ -200,7 +200,7 @@ export async function POST(req: NextRequest) {
     });
 
     const siteConfig = await getSiteConfig();
-    const whatsappMessage = `Assalam-o-Alaikum, I submitted service request ${created.referenceCode} on Kashif Cooling Center (made by DigiFormation) for ${service.name} (${created.applianceType}). Preferred slot: ${created.preferredDate} ${created.preferredWindow}.`;
+    const whatsappMessage = `Hello Kashi Cooling Center, I submitted service request ${created.referenceCode} for ${service.name} (${created.applianceType}). Preferred slot: ${created.preferredDate} ${created.preferredWindow}.`;
 
     return NextResponse.json(
       {

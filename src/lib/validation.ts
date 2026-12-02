@@ -28,7 +28,7 @@ export const createBookingSchema = z.object({
     .string()
     .refine(
       (val) => PAK_PHONE_REGEX.test(val.trim()),
-      "Enter a valid Pakistani mobile number (e.g. 0321 5099156 or +923215099156)."
+      "Enter a valid Pakistani mobile number (e.g. 03170062959 or +923170062959)."
     ),
   customerEmail: z
     .string()

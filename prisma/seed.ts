@@ -25,7 +25,7 @@ async function main() {
       name: "Kashif Admin (Owner)",
       passwordHash: hashPassword(ownerPassword),
       role: "OWNER",
-      phone: "03215099156",
+      phone: "03170062959",
       isActive: true,
     },
   });
@@ -38,7 +38,7 @@ async function main() {
       name: "Operations Manager",
       passwordHash: hashPassword(ownerPassword),
       role: "MANAGER",
-      phone: "03215099156",
+      phone: "03170062959",
       isActive: true,
     },
   });
@@ -331,14 +331,19 @@ async function main() {
     ["operatingHours", "Mon – Sat: 09:00 AM – 08:30 PM (Asia/Karachi)"],
     [
       "noticeBanner",
-      "Showcase platform built by DigiFormation — contact routing currently points to DigiFormation (0321 5099156) until owner verification.",
+      "Official showcase by DigiFormation — WhatsApp enquiries connect directly to 03170062959.",
     ],
   ];
 
   for (const [key, value] of defaultSettings) {
     await prisma.siteSetting.upsert({
       where: { key },
-      update: {},
+      update:
+        key === "whatsappNumber" ||
+        key === "whatsappDisplay" ||
+        key === "noticeBanner"
+          ? { value }
+          : {},
       create: { key, value },
     });
   }
@@ -386,8 +391,8 @@ async function main() {
         {
           question: "Who operates the contact number on this showcase website?",
           answer:
-            "This website is a showcase build created by DigiFormation (digiformation.co.uk). Inquiry and WhatsApp routing currently connects to DigiFormation (0321 5099156) until final business launch verification.",
-          category: "Showcase Info",
+            "This website is built by DigiFormation (digiformation.co.uk) for Kashi Cooling Center. WhatsApp enquiries connect directly to 03170062959.",
+          category: "Contact Info",
           sortOrder: 6,
         },
       ],
@@ -563,7 +568,7 @@ async function main() {
         referenceCode: "KCC-DEMO2027",
         verificationPinHash: hashPin("202700"),
         customerName: "[DEMO] Ayesha Siddiqui",
-        customerPhone: "03219876543",
+        customerPhone: "03009876543",
         customerEmail: "",
         address: "Street 4, Sample Block (DEMO RECORD)",
         areaName: "Gulberg & Model Town (Sample Area)",

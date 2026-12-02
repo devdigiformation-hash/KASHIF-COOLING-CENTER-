@@ -5,11 +5,12 @@ import {
   Clock,
   FileDown,
   Loader2,
+  MessageCircle,
   Search,
   ShieldCheck,
 } from "lucide-react";
 import { useEffect, useState } from "react";
-import { STATUS_LABELS, type RequestStatus } from "@/lib/config";
+import { BRAND, buildWhatsAppUrl, STATUS_LABELS, type RequestStatus } from "@/lib/config";
 
 interface TrackedRequest {
   referenceCode: string;
@@ -360,11 +361,25 @@ export function TrackRequestClient({
             </div>
           </div>
 
-          <div className="flex items-center gap-2 text-xs text-[#C6D2E2]/70 pt-2">
-            <ShieldCheck className="h-4 w-4 text-[#64D9FF]" />
-            <span>
-              Protected lookup: records are never exposed via sequential IDs.
-            </span>
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#64D9FF]/15">
+            <div className="flex items-center gap-2 text-xs text-[#C6D2E2]/70">
+              <ShieldCheck className="h-4 w-4 text-[#64D9FF]" />
+              <span>
+                Protected lookup: records are never exposed via sequential IDs.
+              </span>
+            </div>
+            <a
+              href={buildWhatsAppUrl(
+                BRAND.creator.whatsappNumber,
+                `Hello Kashi Cooling Center, I am checking on my request ${result.referenceCode} (${result.serviceName}).`
+              )}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-[40px] items-center gap-2 rounded-xl border border-emerald-400/35 bg-emerald-500/15 px-4 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/25"
+            >
+              <MessageCircle className="h-4 w-4" />
+              WhatsApp Support ({BRAND.creator.whatsappDisplay})
+            </a>
           </div>
         </div>
       )}

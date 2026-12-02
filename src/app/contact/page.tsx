@@ -46,11 +46,19 @@ export default async function ContactPage() {
         <AlertTriangle className="h-5 w-5 shrink-0 mt-0.5 text-amber-300" />
         <div>
           <strong className="text-amber-300">
-            Pre-Launch Contact Verification Notice:
+            WhatsApp &amp; Contact Routing:
           </strong>{" "}
-          WhatsApp currently routes to {siteConfig.whatsappDisplay} (
-          {BRAND.creator.name}). Confirm the final intended WhatsApp number and
-          verified shop address inside Admin Settings before public launch.
+          WhatsApp enquiries connect directly to {siteConfig.whatsappDisplay} (
+          <a
+            href={waUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline text-white"
+          >
+            https://wa.me/{siteConfig.whatsappNumber}
+          </a>
+          ). Confirm any updated shop address inside Admin Settings before
+          additional regional launches.
         </div>
       </div>
 

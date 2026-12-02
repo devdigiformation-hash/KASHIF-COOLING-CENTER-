@@ -116,7 +116,7 @@ export function BookingWizard({
       }
       if (!PAK_PHONE_REGEX.test(customerPhone.trim())) {
         setError(
-          "Please enter a valid Pakistani mobile number (e.g. 0321 5099156)."
+          "Please enter a valid Pakistani mobile number (e.g. 03170062959)."
         );
         return;
       }

@@ -14,9 +14,10 @@ interface ScrollFrameSequenceProps {
   alt: string;
   pin?: boolean;
   scrubDistance?: string;
+  priorityLoad?: boolean;
   className?: string;
   objectPosition?: "center" | "top";
-  onProgressChange?: (progress: number) => void;
+  progressBarRef?: React.RefObject<HTMLDivElement | null>;
   children?: React.ReactNode;
 }
 
@@ -32,9 +33,10 @@ export function ScrollFrameSequence({
   alt,
   pin = false,
   scrubDistance = "+=140%",
+  priorityLoad = false,
   className = "",
   objectPosition = "center",
-  onProgressChange,
+  progressBarRef,
   children,
 }: ScrollFrameSequenceProps) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -43,6 +45,7 @@ export function ScrollFrameSequence({
   const currentFrameRef = useRef(0);
   const [reducedMotion, setReducedMotion] = useState(false);
   const [canvasReady, setCanvasReady] = useState(false);
+  const [inViewOrNear, setInViewOrNear] = useState(priorityLoad);
 
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -52,8 +55,27 @@ export function ScrollFrameSequence({
     return () => mq.removeEventListener("change", update);
   }, []);
 
+  // Defer off-screen frame preloading so Scene 1 loads instantly without saturating connections
   useEffect(() => {
-    if (reducedMotion) return;
+    if (priorityLoad || inViewOrNear) return;
+    const el = containerRef.current;
+    if (!el) return;
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          setInViewOrNear(true);
+          io.disconnect();
+        }
+      },
+      { rootMargin: "900px 0px" }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [inViewOrNear, priorityLoad]);
+
+  useEffect(() => {
+    if (reducedMotion || !inViewOrNear) return;
 
     let cancelled = false;
     imagesRef.current = new Array(frameCount).fill(null);
@@ -61,10 +83,9 @@ export function ScrollFrameSequence({
     const drawFrame = (frameIdx: number) => {
       const canvas = canvasRef.current;
       if (!canvas) return;
-      const ctx = canvas.getContext("2d");
+      const ctx = canvas.getContext("2d", { alpha: false });
       if (!ctx) return;
 
-      // Find nearest loaded frame so scrubbing never flashes blank
       let img = imagesRef.current[frameIdx];
       if (!img || !img.complete || img.naturalWidth === 0) {
         for (let offset = 1; offset < frameCount; offset++) {
@@ -84,8 +105,10 @@ export function ScrollFrameSequence({
 
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const rect = canvas.getBoundingClientRect();
-      const targetW = Math.max(1, Math.round(rect.width * dpr));
-      const targetH = Math.max(1, Math.round(rect.height * dpr));
+      if (rect.width < 2 || rect.height < 2) return;
+
+      const targetW = Math.round(rect.width * dpr);
+      const targetH = Math.round(rect.height * dpr);
       if (canvas.width !== targetW || canvas.height !== targetH) {
         canvas.width = targetW;
         canvas.height = targetH;
@@ -103,7 +126,6 @@ export function ScrollFrameSequence({
           ? Math.min(0, (canvas.height - drawH) * 0.2)
           : (canvas.height - drawH) / 2;
 
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
       ctx.drawImage(img, dx, dy, drawW, drawH);
     };
 
@@ -117,17 +139,17 @@ export function ScrollFrameSequence({
         if (cancelled) return;
         if (idx === 0) {
           setCanvasReady(true);
-        }
-        if (Math.abs(currentFrameRef.current - idx) <= 2 || idx === 0) {
+          drawFrame(currentFrameRef.current);
+        } else if (Math.abs(currentFrameRef.current - idx) <= 3) {
           drawFrame(currentFrameRef.current);
         }
       };
       imagesRef.current[idx] = img;
     };
 
-    // Load frame 0 + key anchor frames immediately, then stream remaining frames
+    // Immediate key frames first, then progressive batch streaming
     loadSingle(0);
-    [24, 49, 74, 99].forEach(loadSingle);
+    [15, 35, 55, 75, 99].forEach(loadSingle);
 
     let cursor = 1;
     const batchTimer = window.setInterval(() => {
@@ -141,22 +163,22 @@ export function ScrollFrameSequence({
       if (cursor >= frameCount) {
         window.clearInterval(batchTimer);
       }
-    }, 60);
+    }, 50);
 
-    const isDesktop = () => window.innerWidth >= 1024;
     const state = { frame: 0 };
+    const mm = gsap.matchMedia();
 
-    const ctx = gsap.context(() => {
+    const setupTrigger = (shouldPin: boolean) => {
       gsap.to(state, {
         frame: frameCount - 1,
         ease: "none",
         scrollTrigger: {
           trigger: containerRef.current,
-          start: pin && isDesktop() ? "top top" : "top bottom",
-          end: pin && isDesktop() ? scrubDistance : "bottom top",
-          scrub: 0.4,
-          pin: pin && isDesktop(),
-          anticipatePin: pin && isDesktop() ? 1 : 0,
+          start: shouldPin ? "top top" : "top 88%",
+          end: shouldPin ? scrubDistance : "bottom 15%",
+          scrub: 0.35,
+          pin: shouldPin,
+          anticipatePin: shouldPin ? 1 : 0,
           invalidateOnRefresh: true,
           onUpdate: (self) => {
             const nextIdx = Math.min(
@@ -165,39 +187,54 @@ export function ScrollFrameSequence({
             );
             currentFrameRef.current = nextIdx;
             drawFrame(nextIdx);
-            onProgressChange?.(self.progress);
+            if (progressBarRef?.current) {
+              progressBarRef.current.style.width = `${Math.max(
+                6,
+                Math.round(self.progress * 100)
+              )}%`;
+            }
           },
         },
       });
-    }, containerRef);
+    };
 
-    const handleResize = () => {
+    mm.add(
+      {
+        isDesktop: "(min-width: 1024px)",
+        isMobile: "(max-width: 1023px)",
+      },
+      (context) => {
+        const isDesktop = Boolean(context.conditions?.isDesktop);
+        setupTrigger(pin && isDesktop);
+      }
+    );
+
+    const ro = new ResizeObserver(() => {
       drawFrame(currentFrameRef.current);
       ScrollTrigger.refresh();
-    };
+    });
+    if (containerRef.current) ro.observe(containerRef.current);
+
     const handleVisibility = () => {
       if (!document.hidden) {
         drawFrame(currentFrameRef.current);
       }
     };
-
-    window.addEventListener("resize", handleResize);
-    window.addEventListener("orientationchange", handleResize);
     document.addEventListener("visibilitychange", handleVisibility);
 
     return () => {
       cancelled = true;
       window.clearInterval(batchTimer);
-      window.removeEventListener("resize", handleResize);
-      window.removeEventListener("orientationchange", handleResize);
+      ro.disconnect();
       document.removeEventListener("visibilitychange", handleVisibility);
-      ctx.revert();
+      mm.revert();
     };
   }, [
     frameCount,
+    inViewOrNear,
     objectPosition,
-    onProgressChange,
     pin,
+    progressBarRef,
     reducedMotion,
     scrubDistance,
     sequenceDir,
@@ -205,30 +242,33 @@ export function ScrollFrameSequence({
 
   return (
     <div ref={containerRef} className={`relative overflow-hidden ${className}`}>
-      {/* Poster & native video fallback for reduced motion or pre-paint */}
+      {/* Instant LCP poster underneath until canvas draws frame 0 */}
       <img
         src={posterSrc}
         alt={alt}
+        fetchPriority={priorityLoad ? "high" : "auto"}
         className={`absolute inset-0 h-full w-full object-cover ${
           objectPosition === "top" ? "object-top" : "object-center"
-        } ${canvasReady && !reducedMotion ? "opacity-0" : "opacity-100"} transition-opacity duration-500`}
+        } ${canvasReady && !reducedMotion ? "opacity-0" : "opacity-100"} transition-opacity duration-300`}
       />
 
       {reducedMotion ? (
         <video
           src={videoSrc}
           poster={posterSrc}
+          autoPlay
+          loop
           muted
           playsInline
-          controls={false}
+          preload="metadata"
           aria-label={alt}
-          className="absolute inset-0 h-full w-full object-cover opacity-90"
+          className="absolute inset-0 h-full w-full object-cover"
         />
       ) : (
         <canvas
           ref={canvasRef}
           aria-label={alt}
-          className={`absolute inset-0 h-full w-full transition-opacity duration-500 ${
+          className={`absolute inset-0 h-full w-full transition-opacity duration-300 ${
             canvasReady ? "opacity-100" : "opacity-0"
           }`}
         />

@@ -16,6 +16,7 @@ html {
   scroll-behavior: smooth;
   background-color: var(--midnight-navy);
   color: var(--near-white);
+  overflow-x: clip;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -104,4 +105,19 @@ body {
     rgba(0, 157, 255, 0.45) 75%,
     transparent 100%
   );
+}
+
+.perspective-stage {
+  perspective: 1200px;
+}
+
+.glass-3d-tilt {
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .glass-3d-tilt:hover {
+    transform: translateY(-4px) rotateX(1.5deg);
+  }
 }

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { ServicesCatalogueClient } from "@/components/ServicesCatalogueClient";
 import { prisma } from "@/lib/prisma";
+import { getSiteConfig } from "@/lib/settings";
 
 export const dynamic = "force-dynamic";
 
@@ -11,10 +12,13 @@ export const metadata: Metadata = {
 };
 
 export default async function ServicesPage() {
-  const services = await prisma.serviceCategory.findMany({
-    where: { isActive: true },
-    orderBy: { sortOrder: "asc" },
-  });
+  const [services, siteConfig] = await Promise.all([
+    prisma.serviceCategory.findMany({
+      where: { isActive: true },
+      orderBy: { sortOrder: "asc" },
+    }),
+    getSiteConfig(),
+  ]);
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 space-y-10">
@@ -31,7 +35,10 @@ export default async function ServicesPage() {
         </p>
       </div>
 
-      <ServicesCatalogueClient services={services} />
+      <ServicesCatalogueClient
+        services={services}
+        whatsappNumber={siteConfig.whatsappNumber}
+      />
     </div>
   );
 }

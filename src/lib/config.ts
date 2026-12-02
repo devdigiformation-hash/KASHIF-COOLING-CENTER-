@@ -15,10 +15,10 @@ export const BRAND = {
     name: "DigiFormation",
     website: "https://www.digiformation.co.uk",
     linktree: "https://www.digiformation.co.uk/linktree",
-    whatsappNumber: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "923215099156",
-    whatsappDisplay: process.env.NEXT_PUBLIC_WHATSAPP_DISPLAY || "0321 5099156",
+    whatsappNumber: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "923170062959",
+    whatsappDisplay: process.env.NEXT_PUBLIC_WHATSAPP_DISPLAY || "03170062959",
     prefilledWhatsappText:
-      "Assalam-o-Alaikum, I would like to enquire about a service on the Kashif Cooling Center website made by DigiFormation.",
+      "Hello Kashi Cooling Center, I want to know more about your services.",
     sampleAddress: "Bedian Road, Lahore, Pakistan",
     sampleAddressNotice: "Sample address — not a verified business location",
     contactEmail: process.env.CONTACT_EMAIL?.trim() || "",

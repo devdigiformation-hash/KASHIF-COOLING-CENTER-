@@ -48,7 +48,10 @@ export default async function RootLayout({
   return (
     <html lang="en" className={`${jakarta.variable} ${spaceGrotesk.variable}`}>
       <body className="min-h-screen flex flex-col font-sans antialiased selection:bg-[#009DFF]/30 selection:text-white">
-        <Navbar />
+        <Navbar
+          whatsappNumber={siteConfig.whatsappNumber}
+          whatsappDisplay={siteConfig.whatsappDisplay}
+        />
         <main className="flex-1">{children}</main>
         <Footer siteConfig={siteConfig} />
         <FloatingWhatsApp whatsappNumber={siteConfig.whatsappNumber} />

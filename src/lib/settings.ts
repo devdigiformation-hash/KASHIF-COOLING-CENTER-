@@ -26,7 +26,7 @@ const DEFAULT_CONFIG: SiteConfig = {
   sampleAddressNotice: BRAND.creator.sampleAddressNotice,
   operatingHours: "Mon – Sat: 09:00 AM – 08:30 PM (PKT)",
   noticeBanner:
-    "Showcase build by DigiFormation — verify final business address, pricing & WhatsApp routing in Admin before public launch.",
+    "Official showcase by DigiFormation — WhatsApp enquiries connect directly to 03170062959.",
 };
 
 export async function getSiteConfig(): Promise<SiteConfig> {

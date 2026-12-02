@@ -41,6 +41,14 @@ async function run() {
     await expectOk(path, text);
   }
 
+  // Verify new WhatsApp number is active and old number is absent on Home & Contact
+  for (const p of ["/", "/contact", "/services"]) {
+    const html = await (await fetch(`${BASE}${p}`)).text();
+    assert.ok(html.includes("923170062959"), `${p} missing 923170062959`);
+    assert.ok(!html.includes("5099156"), `${p} still contains old number`);
+  }
+  console.log("PASS WhatsApp 923170062959 verified across pages");
+
   // 2. Reject invalid booking
   const badBooking = await fetch(`${BASE}/api/bookings`, {
     method: "POST",
@@ -63,7 +71,7 @@ async function run() {
 
   // 3. Create valid booking
   const tomorrow = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
-  const uniquePhone = `0321${String(Date.now()).slice(-7)}`;
+  const uniquePhone = `0300${String(Date.now()).slice(-7)}`;
   const goodBooking = await fetch(`${BASE}/api/bookings`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },

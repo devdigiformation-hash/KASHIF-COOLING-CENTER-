@@ -7,10 +7,13 @@ import {
   ArrowRight,
   CheckCircle2,
   ClipboardList,
+  MessageCircle,
   ShieldAlert,
 } from "lucide-react";
 import { ServiceIcon } from "@/components/ServiceIcon";
+import { buildWhatsAppUrl } from "@/lib/config";
 import { prisma } from "@/lib/prisma";
+import { getSiteConfig } from "@/lib/settings";
 
 export const dynamic = "force-dynamic";
 
@@ -46,11 +49,18 @@ export default async function ServiceDetailPage({
   const faults = JSON.parse(service.commonFaultsJson) as string[];
   const units = JSON.parse(service.supportedUnitsJson) as string[];
 
-  const otherServices = await prisma.serviceCategory.findMany({
-    where: { isActive: true, slug: { not: slug } },
-    orderBy: { sortOrder: "asc" },
-    take: 3,
-  });
+  const [otherServices, siteConfig] = await Promise.all([
+    prisma.serviceCategory.findMany({
+      where: { isActive: true, slug: { not: slug } },
+      orderBy: { sortOrder: "asc" },
+      take: 3,
+    }),
+    getSiteConfig(),
+  ]);
+  const serviceWaUrl = buildWhatsAppUrl(
+    siteConfig.whatsappNumber,
+    `Hello Kashi Cooling Center, I want to know more about ${service.name}.`
+  );
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 space-y-12">
@@ -102,6 +112,15 @@ export default async function ServiceDetailPage({
                 Request Quote &amp; Book
                 <ArrowRight className="h-4 w-4" />
               </Link>
+              <a
+                href={serviceWaUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-[48px] items-center gap-2 rounded-2xl border border-emerald-400/40 bg-emerald-500/15 px-5 py-3 text-sm font-semibold text-emerald-300 hover:bg-emerald-500/25 transition"
+              >
+                <MessageCircle className="h-4 w-4" />
+                WhatsApp Enquiry
+              </a>
               <Link
                 href="/track-request"
                 className="inline-flex min-h-[48px] items-center rounded-2xl border border-[#64D9FF]/30 bg-[#102D63]/40 px-5 py-3 text-sm font-semibold text-white"

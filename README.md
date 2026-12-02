@@ -53,7 +53,7 @@ npm run start
 
 ## Showcase & Pre-Launch Checklist
 
-1. **WhatsApp Routing:** Currently configured to DigiFormation (`0321 5099156` / `923215099156`). **Verify intended number with owner before public launch.**
+1. **WhatsApp Routing:** Configured to `03170062959` / `923170062959` (`https://wa.me/923170062959`). Editable in Admin Settings.
 2. **Sample Address:** Currently displays `Bedian Road, Lahore, Pakistan` clearly labelled `Sample address — not a verified business location`. Update inside `/admin` -> Content Settings.
 3. **Contact Email:** `CONTACT_EMAIL` is blank by default so no invented address is shown; set it in `.env` or Admin Settings when supplied.
 4. **Admin Credentials:** Change `ADMIN_SEED_OWNER_PASSWORD` and `ADMIN_SESSION_SECRET` before production deployment.

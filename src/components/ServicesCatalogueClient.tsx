@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, Search } from "lucide-react";
+import { ArrowRight, MessageCircle, Search } from "lucide-react";
 import { useMemo, useState } from "react";
+import { BRAND, buildWhatsAppUrl } from "@/lib/config";
 import { ServiceIcon } from "./ServiceIcon";
 
 interface ServiceItem {
@@ -26,8 +27,10 @@ const FILTER_TABS = [
 
 export function ServicesCatalogueClient({
   services,
+  whatsappNumber = BRAND.creator.whatsappNumber,
 }: {
   services: ServiceItem[];
+  whatsappNumber?: string;
 }) {
   const [query, setQuery] = useState("");
   const [tab, setTab] = useState<(typeof FILTER_TABS)[number]["key"]>("ALL");
@@ -143,13 +146,25 @@ export function ServicesCatalogueClient({
                   <p className="text-xs text-[#C6D2E2]/80">
                     {s.estimatedRangeText}
                   </p>
-                  <div className="flex gap-2.5">
+                  <div className="flex gap-2">
                     <Link
                       href={`/services/${s.slug}`}
                       className="inline-flex min-h-[42px] flex-1 items-center justify-center rounded-xl border border-[#64D9FF]/30 bg-[#102D63]/50 px-3 text-xs font-semibold text-white hover:bg-[#102D63]"
                     >
-                      View Checklist
+                      Checklist
                     </Link>
+                    <a
+                      href={buildWhatsAppUrl(
+                        whatsappNumber,
+                        `Hello Kashi Cooling Center, I want to enquire about ${s.name}.`
+                      )}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`WhatsApp enquiry for ${s.name}`}
+                      className="inline-flex min-h-[42px] items-center justify-center rounded-xl border border-emerald-400/35 bg-emerald-500/15 px-3 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/25"
+                    >
+                      <MessageCircle className="h-4 w-4" />
+                    </a>
                     <Link
                       href={`/book-service?service=${s.slug}`}
                       className="inline-flex min-h-[42px] flex-1 items-center justify-center gap-1 rounded-xl bg-[#009DFF] px-3 text-xs font-bold text-[#07142B] hover:bg-[#64D9FF]"

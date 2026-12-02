@@ -1370,8 +1370,8 @@ export function AdminDashboardClient({
             {[
               { key: "heroTitle", label: "Hero Headline" },
               { key: "slogan", label: "Brand Slogan" },
-              { key: "whatsappNumber", label: "WhatsApp Digits (e.g. 923215099156)" },
-              { key: "whatsappDisplay", label: "WhatsApp Display Number" },
+              { key: "whatsappNumber", label: "WhatsApp Digits (e.g. 923170062959)" },
+              { key: "whatsappDisplay", label: "WhatsApp Display Number (e.g. 03170062959)" },
               { key: "contactEmail", label: "Verified Contact Email (optional)" },
               { key: "operatingHours", label: "Operating Hours" },
               { key: "sampleAddress", label: "Displayed Address" },
