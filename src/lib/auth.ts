@@ -137,8 +137,9 @@ export async function logAudit(params: {
 }
 
 export function hashPin(pin: string): string {
+  const pepper = process.env.PIN_HASH_PEPPER || "kashif-cooling-pin-v1";
   return crypto
-    .createHmac("sha256", getSessionSecret())
+    .createHmac("sha256", pepper)
     .update(pin.trim().toUpperCase())
     .digest("hex");
 }
