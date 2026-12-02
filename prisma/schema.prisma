@@ -1,0 +1,176 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String           @id @default(cuid())
+  email        String           @unique
+  name         String
+  passwordHash String
+  role         String           @default("TECHNICIAN") // OWNER | MANAGER | TECHNICIAN
+  phone        String?
+  isActive     Boolean          @default(true)
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+  assignedJobs ServiceRequest[] @relation("AssignedTechnician")
+  auditLogs    AuditLog[]
+}
+
+model ServiceCategory {
+  id                 String   @id @default(cuid())
+  slug               String   @unique
+  name               String
+  tagline            String
+  shortDescription   String
+  fullDescription    String
+  checklistJson      String   // JSON array of inspection/service steps
+  commonFaultsJson   String   // JSON array of common fault descriptions
+  supportedUnitsJson String   // JSON array of supported appliance variants
+  estimatedRangeText String   @default("Estimate to be confirmed after inspection")
+  imageUrl           String
+  iconName           String
+  sortOrder          Int      @default(0)
+  isActive           Boolean  @default(true)
+  updatedAt          DateTime @updatedAt
+}
+
+model CoverageArea {
+  id            String   @id @default(cuid())
+  name          String   @unique
+  city          String   @default("Lahore")
+  surchargeNote String   @default("Visit charges confirmed before dispatch")
+  isActive      Boolean  @default(true)
+  sortOrder     Int      @default(0)
+}
+
+model ServiceRequest {
+  id                  String                 @id @default(cuid())
+  referenceCode       String                 @unique
+  verificationPinHash String
+  customerName        String
+  customerPhone       String
+  customerEmail       String?
+  address             String
+  areaName            String
+  serviceSlug         String
+  applianceType       String
+  applianceBrand      String?
+  applianceModel      String?
+  faultDescription    String
+  photoPathsJson      String                 @default("[]")
+  preferredDate       String
+  preferredWindow     String
+  status              String                 @default("NEW")
+  priority            String                 @default("STANDARD")
+  isDemo              Boolean                @default(false)
+  consentAccepted     Boolean                @default(true)
+  assignedTechId      String?
+  assignedTech        User?                  @relation("AssignedTechnician", fields: [assignedTechId], references: [id])
+  scheduledDate       String?
+  scheduledWindow     String?
+  adminNotes          String?
+  createdAt           DateTime               @default(now())
+  updatedAt           DateTime               @updatedAt
+  timeline            RequestTimelineEvent[]
+  job                 JobRecord?
+  invoices            Invoice[]
+
+  @@index([referenceCode])
+  @@index([status])
+  @@index([isDemo])
+}
+
+model RequestTimelineEvent {
+  id                String         @id @default(cuid())
+  requestId         String
+  request           ServiceRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  status            String
+  note              String
+  actorName         String
+  isCustomerVisible Boolean        @default(true)
+  createdAt         DateTime       @default(now())
+
+  @@index([requestId])
+}
+
+model JobRecord {
+  id               String         @id @default(cuid())
+  requestId        String         @unique
+  request          ServiceRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  diagnosis        String         @default("")
+  workPerformed    String         @default("")
+  partsUsedJson    String         @default("[]")
+  technicianNotes  String         @default("")
+  beforePhotosJson String         @default("[]")
+  afterPhotosJson  String         @default("[]")
+  startedAt        DateTime?
+  completedAt      DateTime?
+  updatedAt        DateTime       @updatedAt
+}
+
+model Invoice {
+  id             String         @id @default(cuid())
+  invoiceNumber  String         @unique
+  requestId      String
+  request        ServiceRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  lineItemsJson  String         // JSON array: { description, qty, unitPricePkr, totalPkr }
+  taxRatePercent Float          @default(0)
+  taxLabel       String         @default("Tax (if applicable / configured)")
+  subtotalPkr    Int            @default(0)
+  taxAmountPkr   Int            @default(0)
+  totalPkr       Int            @default(0)
+  paymentStatus  String         @default("DRAFT") // DRAFT | SENT | PARTIAL | PAID | VOID
+  notes          String?
+  isDemo         Boolean        @default(false)
+  issuedAt       DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  @@index([requestId])
+}
+
+model InventoryItem {
+  id           String   @id @default(cuid())
+  sku          String   @unique
+  name         String
+  category     String
+  unit         String   @default("pcs")
+  quantity     Int      @default(0)
+  reorderLevel Int      @default(3)
+  unitCostPkr  Int      @default(0)
+  updatedAt    DateTime @updatedAt
+}
+
+model FaqItem {
+  id        String   @id @default(cuid())
+  question  String
+  answer    String
+  category  String   @default("General")
+  sortOrder Int      @default(0)
+  isActive  Boolean  @default(true)
+  updatedAt DateTime @updatedAt
+}
+
+model SiteSetting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+}
+
+model AuditLog {
+  id          String   @id @default(cuid())
+  actorId     String?
+  actor       User?    @relation(fields: [actorId], references: [id])
+  actorEmail  String
+  action      String
+  entityType  String
+  entityId    String
+  detailsJson String   @default("{}")
+  createdAt   DateTime @default(now())
+
+  @@index([createdAt])
+}

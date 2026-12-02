@@ -1,0 +1,107 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --midnight-navy: #07142b;
+  --deep-blue: #102d63;
+  --electric-blue: #009dff;
+  --ice-cyan: #64d9ff;
+  --silver: #c6d2e2;
+  --near-white: #f5faff;
+  --charcoal: #101827;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--midnight-navy);
+  color: var(--near-white);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  background: radial-gradient(
+      circle at 18% 0%,
+      rgba(0, 157, 255, 0.14),
+      transparent 42%
+    ),
+    radial-gradient(
+      circle at 85% 25%,
+      rgba(100, 217, 255, 0.09),
+      transparent 38%
+    ),
+    var(--midnight-navy);
+  color: var(--near-white);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Premium Glassmorphism Card System */
+.glass-card {
+  background: linear-gradient(
+    145deg,
+    rgba(16, 45, 99, 0.42) 0%,
+    rgba(7, 20, 43, 0.68) 100%
+  );
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(100, 217, 255, 0.18);
+  box-shadow:
+    inset 0 1px 0 rgba(245, 250, 255, 0.14),
+    0 20px 50px -18px rgba(0, 0, 0, 0.55);
+  transition:
+    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.35s ease,
+    box-shadow 0.35s ease;
+}
+
+.glass-card:hover {
+  border-color: rgba(100, 217, 255, 0.45);
+  box-shadow:
+    inset 0 1px 0 rgba(245, 250, 255, 0.22),
+    0 24px 60px -16px rgba(0, 157, 255, 0.24);
+}
+
+.glass-card-strong {
+  background: linear-gradient(
+    155deg,
+    rgba(16, 45, 99, 0.65) 0%,
+    rgba(7, 20, 43, 0.86) 100%
+  );
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border: 1px solid rgba(100, 217, 255, 0.26);
+  box-shadow:
+    inset 0 1px 0 rgba(245, 250, 255, 0.18),
+    0 25px 60px -15px rgba(0, 0, 0, 0.65);
+}
+
+.glass-pill {
+  background: rgba(16, 45, 99, 0.48);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(100, 217, 255, 0.28);
+}
+
+.silver-gradient-text {
+  background: linear-gradient(180deg, #ffffff 0%, #c6d2e2 62%, #8aa4c4 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.cyan-light-line {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(0, 157, 255, 0.45) 25%,
+    rgba(100, 217, 255, 0.95) 50%,
+    rgba(0, 157, 255, 0.45) 75%,
+    transparent 100%
+  );
+}

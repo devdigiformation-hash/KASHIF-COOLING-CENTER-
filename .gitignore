@@ -1,0 +1,31 @@
+# Dependencies
+/node_modules
+/.pnp
+.pnp.*
+
+# Next.js
+/.next/
+/out/
+
+# Production & debug
+/build
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Local env files & secrets
+.env
+.env*.local
+
+# Local SQLite database & uploaded test attachments
+/prisma/dev.db
+/prisma/dev.db-journal
+/public/uploads/*
+!/public/uploads/.gitkeep
+
+# Vercel
+.vercel
+
+# TypeScript
+*.tsbuildinfo
+next-env.d.ts
