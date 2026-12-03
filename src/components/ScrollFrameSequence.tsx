@@ -25,6 +25,27 @@ function padFrame(index: number): string {
   return String(Math.min(Math.max(index + 1, 1), 100)).padStart(3, "0");
 }
 
+function buildPriorityOrder(total: number): number[] {
+  const order: number[] = [];
+  const seen = new Set<number>();
+  const add = (i: number) => {
+    if (i >= 0 && i < total && !seen.has(i)) {
+      seen.add(i);
+      order.push(i);
+    }
+  };
+  // Pass 1: Coarse key frames across entire timeline (instant scrub coverage)
+  for (let i = 0; i < total; i += 8) add(i);
+  add(total - 1);
+  // Pass 2: Medium density
+  for (let i = 0; i < total; i += 4) add(i);
+  // Pass 3: Even frames
+  for (let i = 0; i < total; i += 2) add(i);
+  // Pass 4: Remaining odd frames
+  for (let i = 0; i < total; i++) add(i);
+  return order;
+}
+
 export function ScrollFrameSequence({
   sequenceDir,
   frameCount,
@@ -43,6 +64,7 @@ export function ScrollFrameSequence({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const imagesRef = useRef<(HTMLImageElement | null)[]>([]);
   const currentFrameRef = useRef(0);
+  const hasPaintedRef = useRef(false);
   const [reducedMotion, setReducedMotion] = useState(false);
   const [canvasReady, setCanvasReady] = useState(false);
   const [inViewOrNear, setInViewOrNear] = useState(priorityLoad);
@@ -55,7 +77,6 @@ export function ScrollFrameSequence({
     return () => mq.removeEventListener("change", update);
   }, []);
 
-  // Defer off-screen frame preloading so Scene 1 loads instantly without saturating connections
   useEffect(() => {
     if (priorityLoad || inViewOrNear) return;
     const el = containerRef.current;
@@ -68,7 +89,7 @@ export function ScrollFrameSequence({
           io.disconnect();
         }
       },
-      { rootMargin: "900px 0px" }
+      { rootMargin: "700px 0px" }
     );
     io.observe(el);
     return () => io.disconnect();
@@ -78,6 +99,7 @@ export function ScrollFrameSequence({
     if (reducedMotion || !inViewOrNear) return;
 
     let cancelled = false;
+    hasPaintedRef.current = false;
     imagesRef.current = new Array(frameCount).fill(null);
 
     const drawFrame = (frameIdx: number) => {
@@ -127,43 +149,50 @@ export function ScrollFrameSequence({
           : (canvas.height - drawH) / 2;
 
       ctx.drawImage(img, dx, dy, drawW, drawH);
+
+      // Only hide the poster AFTER ctx.drawImage actually succeeded on non-zero canvas
+      if (!hasPaintedRef.current) {
+        hasPaintedRef.current = true;
+        setCanvasReady(true);
+      }
     };
 
-    const loadSingle = (idx: number) => {
-      if (cancelled || idx < 0 || idx >= frameCount) return;
-      if (imagesRef.current[idx]) return;
+    // Concurrency-limited progressive loader so page images & posters are never starved
+    const queue = buildPriorityOrder(frameCount);
+    let qIdx = 0;
+    const maxConcurrent = priorityLoad ? 4 : 3;
+
+    const loadNext = () => {
+      if (cancelled || qIdx >= queue.length) return;
+      const idx = queue[qIdx++];
+      if (imagesRef.current[idx]) {
+        loadNext();
+        return;
+      }
       const img = new window.Image();
       img.decoding = "async";
-      img.src = `${sequenceDir}/ezgif-frame-${padFrame(idx)}.jpg`;
       img.onload = () => {
         if (cancelled) return;
-        if (idx === 0) {
-          setCanvasReady(true);
-          drawFrame(currentFrameRef.current);
-        } else if (Math.abs(currentFrameRef.current - idx) <= 3) {
+        if (!hasPaintedRef.current || Math.abs(currentFrameRef.current - idx) <= 4) {
           drawFrame(currentFrameRef.current);
         }
+        loadNext();
       };
+      img.onerror = () => {
+        if (!cancelled) loadNext();
+      };
+      img.src = `${sequenceDir}/ezgif-frame-${padFrame(idx)}.jpg`;
       imagesRef.current[idx] = img;
     };
 
-    // Immediate key frames first, then progressive batch streaming
-    loadSingle(0);
-    [15, 35, 55, 75, 99].forEach(loadSingle);
-
-    let cursor = 1;
-    const batchTimer = window.setInterval(() => {
-      if (cancelled) {
-        window.clearInterval(batchTimer);
-        return;
+    // Start frame 0 immediately; delay background stream slightly so critical UI assets load first
+    loadNext();
+    const startTimer = window.setTimeout(() => {
+      if (cancelled) return;
+      for (let i = 1; i < maxConcurrent; i++) {
+        loadNext();
       }
-      for (let i = 0; i < 6 && cursor < frameCount; i++, cursor++) {
-        loadSingle(cursor);
-      }
-      if (cursor >= frameCount) {
-        window.clearInterval(batchTimer);
-      }
-    }, 50);
+    }, priorityLoad ? 250 : 120);
 
     const state = { frame: 0 };
     const mm = gsap.matchMedia();
@@ -174,8 +203,8 @@ export function ScrollFrameSequence({
         ease: "none",
         scrollTrigger: {
           trigger: containerRef.current,
-          start: shouldPin ? "top top" : "top 88%",
-          end: shouldPin ? scrubDistance : "bottom 15%",
+          start: shouldPin ? "top top" : "top 90%",
+          end: shouldPin ? scrubDistance : "bottom 12%",
           scrub: 0.35,
           pin: shouldPin,
           anticipatePin: shouldPin ? 1 : 0,
@@ -224,7 +253,7 @@ export function ScrollFrameSequence({
 
     return () => {
       cancelled = true;
-      window.clearInterval(batchTimer);
+      window.clearTimeout(startTimer);
       ro.disconnect();
       document.removeEventListener("visibilitychange", handleVisibility);
       mm.revert();
@@ -234,6 +263,7 @@ export function ScrollFrameSequence({
     inViewOrNear,
     objectPosition,
     pin,
+    priorityLoad,
     progressBarRef,
     reducedMotion,
     scrubDistance,
@@ -242,7 +272,7 @@ export function ScrollFrameSequence({
 
   return (
     <div ref={containerRef} className={`relative overflow-hidden ${className}`}>
-      {/* Instant LCP poster underneath until canvas draws frame 0 */}
+      {/* Poster stays visible until canvas actually paints its first frame */}
       <img
         src={posterSrc}
         alt={alt}

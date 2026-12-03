@@ -70,7 +70,7 @@ export function HomeScrollytelling({
           clearProps: "transform",
           scrollTrigger: {
             trigger: el,
-            start: "top 88%",
+            start: "top 96%",
             once: true,
           },
         });
@@ -257,7 +257,7 @@ export function HomeScrollytelling({
                   <img
                     src={service.imageUrl}
                     alt={service.name}
-                    loading="lazy"
+                    decoding="async"
                     className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-[#07142B]/85 via-transparent to-transparent" />
