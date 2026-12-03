@@ -61,7 +61,7 @@ export const TIME_WINDOWS = [
 ] as const;
 
 export const MEDIA_ASSETS = {
-  logoPhoto: "/media/kashif-logo.jpg",
+  logoPhoto: "/media/kashif-logo.webp",
   scene1: {
     poster: "/media/kashif-storefront-poster.webp",
     video: "/media/kashif-video-01.mp4",
