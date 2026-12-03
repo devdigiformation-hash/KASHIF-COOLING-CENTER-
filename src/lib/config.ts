@@ -65,22 +65,16 @@ export const MEDIA_ASSETS = {
   scene1: {
     poster: "/media/kashif-storefront-poster.webp",
     video: "/media/kashif-video-01.mp4",
-    sequenceDir: "/media/sequences/scene-1",
-    frameCount: 100,
     alt: "Kashif Cooling Center glass storefront exterior with signboard and outdoor condenser units",
   },
   scene2: {
     poster: "/media/kashif-ac-fridge-poster.webp",
     video: "/media/kashif-video-02.mp4",
-    sequenceDir: "/media/sequences/scene-2",
-    frameCount: 100,
     alt: "Kashif Cooling Center technicians in branded navy polos servicing a split AC and stainless steel refrigerator",
   },
   scene3: {
     poster: "/media/kashif-billing-poster.webp",
     video: "/media/kashif-video-03.mp4",
-    sequenceDir: "/media/sequences/scene-3",
-    frameCount: 100,
     alt: "Kashif Cooling Center technician presenting service invoice and shaking hands with customer",
   },
 } as const;
